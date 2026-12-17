@@ -346,6 +346,22 @@ def get_text_prompt_segments_by_theme(theme: str) -> tuple[str, str, str, str, s
         mid_slides = "Tender observations about warm coffee cups, afternoon light, and moments of unhurried peace."
         last_slide = "A heartwarming takeaway encouraging the reader to pause and appreciate today, perfect for sharing with a friend."
         ban = "No rush, no hustle culture, no cynicism."
+    elif "conceptual relationship" in normalized_theme:
+        feel = "insightful, grounded, and clear"
+        voice = (
+            "Speaking plainly and directly about a clear relationship dynamic or habit "
+            "using everyday, relatable language. Use 'you'."
+        )
+        slide_one = (
+            "A clear, unmistakable hook about a common pattern or contrast in a relationship."
+        )
+        mid_slides = (
+            "Simple, concrete observations showing how everyday actions speak louder than ideas."
+        )
+        last_slide = (
+            "A grounded, memorable takeaway about what actually builds a strong connection."
+        )
+        ban = "No overly poetic metaphors, no vague riddles, no clichés."
     else:
         feel = "warm, perceptive, and comforting"
         voice = "A quiet, perceptive friend talking about the unspoken dynamics between close people. Warm and specific. Use 'you'."

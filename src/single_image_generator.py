@@ -121,18 +121,20 @@ def generate_single_image_post(
         format_example = " | ".join([f"<complete panel {i+1}>" for i in range(num_panels)])
         visual_example = " | ".join([f"<clear visual action for panel {i+1}>" for i in range(num_panels)])
         arc_rule = (
-            "Panel 1 states a clear setup or truth; Panel 2 delivers an unmistakable contrast or payoff "
-            "using the same characters and setting so the message is immediately clear."
+            "Panel 1 states a clear situation; Panel 2 shows an obvious, everyday contrast "
+            "using the exact same people and setting. Every object in the image must literally "
+            "match the words—never show something that contradicts the sentence (for example, "
+            "do not show a house structure if the text says nothing was built)."
             if num_panels == 2
-            else "Panel 1 sets up the situation, Panel 2 shows the turning point, and Panel 3 delivers a clear "
-            "payoff using consistent subjects so the progression is easy to follow."
+            else "Panel 1 sets up a clear situation, Panel 2 shows a concrete shift, and Panel 3 "
+            "shows a clear, literal outcome with consistent people and objects."
         )
         text_prompt = (
             f"Write an Instagram multi-panel story post for the theme '{active_theme}'.\n"
-            f"1. A {num_panels}-part sequence separated strictly by '|'. Each segment must be 5-8 words, "
-            f"clear and grammatically complete on its own, and free of trailing ellipses or vague phrasing. {arc_rule}\n"
-            f"2. A {num_panels}-part concrete visual metaphor sequence separated strictly by '|', matching each panel's "
-            f"meaning directly with clear, everyday objects and actions (no abstract or confusing imagery).\n"
+            f"1. A {num_panels}-part sequence separated strictly by '|'. Each segment must be 5-7 words, "
+            f"simple, direct, and easy to grasp in 1 second with no trailing ellipses. {arc_rule}\n"
+            f"2. A {num_panels}-part concrete visual description separated strictly by '|', describing "
+            f"simple, literal human actions and everyday objects that match each panel's exact words.\n"
             f"3. A 1-2 sentence clear, grounded explanation tying the full sequence together.\n"
             f"4. 5 relevant, high-engagement Instagram hashtags tailored specifically to '{active_theme}' "
             f"(always include #thisisdailywhisper).\n"
