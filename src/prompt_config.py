@@ -25,7 +25,7 @@ POSE_CONSTRAINT = (
 TYPOGRAPHY_CONSTRAINT = (
     "If rendering the quote inside the image, reproduce the supplied quote exactly, "
     "with no extra words, no misspellings, no quotation marks unless supplied, and "
-    "no additional lettering. Use clean, elegant, regular-weight white serif typography "
+    "no additional lettering. Use clean, elegant, bold white serif typography "
     "(such as Playfair Display or Lora) in sentence case, placed in the upper-third "
     "negative space above the subjects. Keep generous margins and avoid heavy drop shadows."
 )
