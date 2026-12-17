@@ -10,16 +10,47 @@ import random
 from google import genai
 from google.genai import types
 from PIL import Image
+import time
 
 from .prompt_config import (
+    IMAGE_MODEL,
     POSE_CONSTRAINT,
     TARGET_HEIGHT,
     TARGET_WIDTH,
-    get_style_and_modifier_for_theme,
+    TEXT_MODEL,
+    TYPOGRAPHY_CONSTRAINT,
     get_random_theme,
+    get_style_and_modifier_for_theme,
     get_subject_and_instructions,
 )
 
+def _generate_text_with_retry(
+    client: genai.Client, model: str, prompt: str, attempts: int = 3
+) -> str:
+    """Calls generate_content with retries to guard against empty/None candidate responses."""
+    last_finish_reasons = None
+    last_error = None
+
+    for attempt in range(1, attempts + 1):
+        try:
+            response = client.models.generate_content(model=model, contents=prompt)
+            text = (response.text or "").strip()
+            if text:
+                return text
+            last_finish_reasons = [
+                getattr(c, "finish_reason", None) for c in (response.candidates or [])
+            ]
+        except Exception as exc:
+            last_error = exc
+
+        if attempt < attempts:
+            time.sleep(1.5 * attempt)
+
+    raise RuntimeError(
+        f"Gemini returned empty text after {attempts} attempts "
+        f"(finish_reasons={last_finish_reasons}, last_error={last_error})."
+    )
+    
 def generate_single_image_post(
     theme: str = None, force_panels: int = None
 ) -> tuple[str, str, str, str, str, str]:

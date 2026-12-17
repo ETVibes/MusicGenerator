@@ -29,6 +29,11 @@ TYPOGRAPHY_CONSTRAINT = (
     "(such as Playfair Display or Lora) in sentence case, placed in the upper-third "
     "negative space above the subjects. Keep generous margins and avoid heavy drop shadows."
 )
+TYPOGRAPHY_CONSTRAINT = (
+    "Do not render text, captions, letters, watermarks, bars, borders, or frames "
+    "inside the generated image. Keep the composition clean and unobstructed so text "
+    "can be overlaid cleanly later."
+)
 
 # Stable role guidance is combined with content-specific visual planning.
 # The role is selected by position, while the visual metaphor comes from the text.
@@ -153,8 +158,8 @@ def draw_quote_on_image(
     quote: str,
     output_path: str,
     font_path: str = "assets/Font/Montserrat-SemiBold.ttf",
-    font_size: int = 52,
-    max_chars_per_line: int = 28,
+    font_size: int = 46,
+    max_chars_per_line: int = 30,
 ) -> str:
     """Loads an image, draws a wrapped quote onto it with separate styling for a CTA, and saves the result."""
     # 1. Open image and prepare for drawing
