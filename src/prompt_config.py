@@ -69,15 +69,16 @@ THEME_PRESETS = {
         "modifier": "soft indoor golden hour light filtering through sheer curtains, creating a quiet and cherished mood",
     },
     "conceptual relationship": {
-    "style": (
-        "conceptual editorial studio photography, minimalist matte charcoal-gray "
-        "backdrop, soft directional studio lighting, muted earthy and autumn wardrobe "
-        "tones, crisp subject separation, surreal visual metaphor"
-    ),
-    "modifier": (
-        "calm, intimate atmosphere with subtle vignette shading, clean negative space "
-        "in the upper third of the frame, zero background clutter"
-    ),
+        "style": (
+            "conceptual editorial studio photography, minimalist matte charcoal-gray "
+            "backdrop, soft directional studio lighting, muted earthy and autumn wardrobe "
+            "tones, crisp subject separation, surreal visual metaphor"
+        ),
+        "modifier": (
+            "calm, intimate atmosphere with subtle vignette shading, clean negative space "
+            "in the upper third of the frame, zero background clutter"
+        ),
+    },
 }
 
 def get_style_and_modifier_for_theme(theme: str) -> tuple[str, str]:
