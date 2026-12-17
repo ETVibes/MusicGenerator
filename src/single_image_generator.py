@@ -227,13 +227,13 @@ def generate_single_image_post(
                         (TARGET_WIDTH, TARGET_HEIGHT), Image.Resampling.LANCZOS
                     )
                 raw_image.save(output_path, "PNG")
+                image_saved = True
                 if image_saved and short_sentence:
                     draw_quote_on_image(
                         image_path=str(output_path),
                         quote=short_sentence,
                         output_path=str(output_path),
                     )
-                image_saved = True
                 break
 
     if not image_saved:
