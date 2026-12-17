@@ -39,27 +39,23 @@ def generate_single_image_post(
     if num_panels == 1:
         text_prompt = (
             f"Write an Instagram post caption package for the theme '{active_theme}'.\n"
-            f"1. A single complete, punchy statement or core truth (7-12 words) in sentence case.\n"
-            f"2. A concrete visual metaphor scene description (1-2 sentences) depicting the quote "
-            f"on a plain dark charcoal-gray studio background, with the main subject(s) centered "
-            f"in the lower two-thirds and generous empty negative space in the upper third.\n"
-            f"3. A grounded, rhythmic 3-4 paragraph mini-essay expanding on the quote.\n"
+            f"1. A single complete, clear, punchy statement or core truth (7-12 words) in sentence case.\n"
+            f"2. A concrete, literal visual metaphor scene description (1-2 sentences) that unmistakably "
+            f"illustrates the quote using tangible objects, actions, or body language on a clean, "
+            f"uncluttered background with generous open space for text.\n"
+            f"3. A grounded, clear 2-3 sentence explanation expanding on the quote and why the metaphor matters.\n"
             f"4. 5 relevant Instagram hashtags (always include #thisisdailywhisper).\n"
             f"5. A suggested song title and viral audio genre keyword available on Instagram Audio.\n\n"
             f"Format strictly as:\n"
             f"QUOTE: <your complete quote without quotation marks>\n"
-            f"VISUAL: <literal conceptual studio scene description>\n"
-            f"EXPLANATION: <your mini-essay>\n"
+            f"VISUAL: <concrete, literal visual metaphor scene with no text or borders>\n"
+            f"EXPLANATION: <your clear explanation>\n"
             f"HASHTAGS: <your hashtags separated by spaces>\n"
             f"MUSIC: <song name - artist name | genre mood>"
         )
-        
-        sentence_response = client.models.generate_content(
-            model="gemini-3.6-flash",
-            contents=text_prompt,
-        )
-        raw_text = sentence_response.text.strip()
-        
+
+        raw_text = _generate_text_with_retry(client, TEXT_MODEL, text_prompt)
+
         short_sentence = ""
         explanation = ""
         hashtags = "#thisisdailywhisper #inspiration #motivation"
@@ -77,7 +73,7 @@ def generate_single_image_post(
             elif clean_line.startswith("MUSIC:"):
                 music_recommendation = clean_line.replace("MUSIC:", "", 1).strip()
             elif clean_line.startswith("VISUAL:"):
-                visual_concept = clean_line.replace("VISUAL:", "", 1).strip()    
+                visual_concept = clean_line.replace("VISUAL:", "", 1).strip()
 
         if not short_sentence:
             short_sentence = raw_text.splitlines()[0].replace('"', "")
@@ -85,41 +81,43 @@ def generate_single_image_post(
         image_prompt = (
             f"{chosen_style}. {visual_concept} "
             f"Subject: {character_desc}, {emotional_modifier}. "
-            f"Composition: Vertical 1080x1350 frame. Place the subject(s) cleanly in the lower "
-            f"two-thirds of the canvas. Keep the upper third strictly empty dark charcoal-gray "
-            f"negative space for text. "
-            f"{POSE_CONSTRAINT} "
-            f"Overlay typography: Clean, elegant, regular-weight white serif font reading "
-            f"'{short_sentence}' centered in two balanced lines in the upper-third empty space. "
-            f"No drop shadow, no border, no extra text."
+            f"Composition: Full-bleed vertical 1080x1350 scene with generous clean open space "
+            f"and no black bars, letterboxes, or dark banners. "
+            f"{POSE_CONSTRAINT} {subject_instruction} {TYPOGRAPHY_CONSTRAINT}"
         )
 
     else:
         format_example = " | ".join([f"<complete panel {i+1}>" for i in range(num_panels)])
+        visual_example = " | ".join([f"<clear visual action for panel {i+1}>" for i in range(num_panels)])
         arc_rule = (
-            "Panel 1 states a clear setup or truth; Panel 2 delivers a complete shift or payoff so the full message lands cleanly."
+            "Panel 1 states a clear setup or truth; Panel 2 delivers an unmistakable contrast or payoff "
+            "using the same characters and setting so the message is immediately clear."
             if num_panels == 2
-            else "Panel 1 sets up the situation, Panel 2 shows the turning point, and Panel 3 delivers a complete, satisfying payoff."
+            else "Panel 1 sets up the situation, Panel 2 shows the turning point, and Panel 3 delivers a clear "
+            "payoff using consistent subjects so the progression is easy to follow."
         )
         text_prompt = (
             f"Write an Instagram multi-panel story post for the theme '{active_theme}'.\n"
-            f"1. A {num_panels}-part sequence separated strictly by '|'. Each segment must be 5-8 words, grammatically complete on its own, and free of trailing ellipses or cut-off fragments. {arc_rule}\n"
-            f"2. A 1-2 sentence clear, grounded explanation tying the full sequence together.\n"
-            f"3. 5 relevant, high-engagement Instagram hashtags tailored specifically to '{active_theme}' (always include #thisisdailywhisper).\n"
-            f"4. A suggested song title and viral audio genre keyword available on Instagram Audio.\n\n"
+            f"1. A {num_panels}-part sequence separated strictly by '|'. Each segment must be 5-8 words, "
+            f"clear and grammatically complete on its own, and free of trailing ellipses or vague phrasing. {arc_rule}\n"
+            f"2. A {num_panels}-part concrete visual metaphor sequence separated strictly by '|', matching each panel's "
+            f"meaning directly with clear, everyday objects and actions (no abstract or confusing imagery).\n"
+            f"3. A 1-2 sentence clear, grounded explanation tying the full sequence together.\n"
+            f"4. 5 relevant, high-engagement Instagram hashtags tailored specifically to '{active_theme}' "
+            f"(always include #thisisdailywhisper).\n"
+            f"5. A suggested song title and viral audio genre keyword available on Instagram Audio.\n\n"
             f"Format strictly as:\n"
             f"QUOTE: {format_example}\n"
+            f"PANEL_VISUALS: {visual_example}\n"
             f"EXPLANATION: <your explanation>\n"
             f"HASHTAGS: <your hashtags separated by spaces>\n"
             f"MUSIC: <song name - artist name | genre mood>"
         )
-        sentence_response = client.models.generate_content(
-            model="gemini-3.6-flash",
-            contents=text_prompt,
-        )
-        raw_text = sentence_response.text.strip()
+
+        raw_text = _generate_text_with_retry(client, TEXT_MODEL, text_prompt)
 
         quote_raw = ""
+        visuals_raw = ""
         explanation = ""
         hashtags = "#thisisdailywhisper #inspiration #motivation"
         music_recommendation = ""
@@ -128,6 +126,8 @@ def generate_single_image_post(
             clean_line = line.replace("*", "").strip()
             if clean_line.startswith("QUOTE:"):
                 quote_raw = clean_line.replace("QUOTE:", "", 1).strip().replace('"', "")
+            elif clean_line.startswith("PANEL_VISUALS:"):
+                visuals_raw = clean_line.replace("PANEL_VISUALS:", "", 1).strip().replace('"', "")
             elif clean_line.startswith("EXPLANATION:"):
                 explanation = clean_line.replace("EXPLANATION:", "", 1).strip()
             elif clean_line.startswith("HASHTAGS:"):
@@ -136,22 +136,34 @@ def generate_single_image_post(
                 music_recommendation = clean_line.replace("MUSIC:", "", 1).strip()
 
         parts = [p.strip() for p in quote_raw.split("|") if p.strip()]
+        visual_parts = [v.strip() for v in visuals_raw.split("|") if v.strip()]
 
         if len(parts) > num_panels:
             parts = parts[:num_panels]
         elif len(parts) < num_panels:
             raise ValueError(f"Expected {num_panels} parts, got {len(parts)}: {quote_raw!r}")
 
+        if len(visual_parts) < num_panels:
+            visual_parts.extend([f"clear visual scene for '{p}'" for p in parts[len(visual_parts):]])
+        elif len(visual_parts) > num_panels:
+            visual_parts = visual_parts[:num_panels]
+
         short_sentence = " / ".join(parts)
 
-        panel_descriptions = " - ".join([f"Panel {idx}: '{part}'" for idx, part in enumerate(parts, 1)])
+        panel_descriptions = " - ".join(
+            [
+                f"Panel {idx} (meaning: '{part}'): {vis}"
+                for idx, (part, vis) in enumerate(zip(parts, visual_parts), 1)
+            ]
+        )
 
         image_prompt = (
-            f"{chosen_style}. {num_panels}-row vertically stacked layout on a high-contrast 1080x1350 canvas. Theme: {active_theme}. "
+            f"{chosen_style}. {num_panels}-row full-bleed vertically stacked layout on a 1080x1350 canvas "
+            f"with no outer black bars, no letterboxes, and no dark text banners. Theme: {active_theme}. "
             f"Subject: {character_desc}, {emotional_modifier}. "
-            f"Panels with complete thoughts: {panel_descriptions}. "
-            f"{POSE_CONSTRAINT} "
-            f"{subject_instruction} Clean horizontal panel borders, distinct framing per row, and high-contrast bold typography for max mobile readability."
+            f"Panels: {panel_descriptions}. "
+            f"{POSE_CONSTRAINT} {subject_instruction} {TYPOGRAPHY_CONSTRAINT} "
+            f"Use subtle natural row separation without thick black borders."
         )
 
     response = client.models.generate_content(
