@@ -22,6 +22,7 @@ from .prompt_config import (
     get_random_theme,
     get_style_and_modifier_for_theme,
     get_subject_and_instructions,
+    draw_quote_on_image,
 )
 
 def _generate_text_with_retry(
@@ -226,6 +227,12 @@ def generate_single_image_post(
                         (TARGET_WIDTH, TARGET_HEIGHT), Image.Resampling.LANCZOS
                     )
                 raw_image.save(output_path, "PNG")
+                if image_saved and short_sentence:
+                    draw_quote_on_image(
+                        image_path=str(output_path),
+                        quote=short_sentence,
+                        output_path=str(output_path),
+                    )
                 image_saved = True
                 break
 
