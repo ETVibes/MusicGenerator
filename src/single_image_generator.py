@@ -39,16 +39,21 @@ def generate_single_image_post(
     if num_panels == 1:
         text_prompt = (
             f"Write an Instagram post caption package for the theme '{active_theme}'.\n"
-            f"1. A single complete, punchy statement or hook (5-8 words) that delivers a clear, whole thought without feeling cut off.\n"
-            f"2. A 1-2 sentence clear, grounded explanation that reinforces the main point.\n"
-            f"3. 6 to 9 relevant, high-engagement Instagram hashtags tailored specifically to '{active_theme}' (always include #thisisdailywhisper).\n"
-            f"4. A suggested song title and viral audio genre keyword available on Instagram Audio.\n\n"
+            f"1. A single complete, punchy statement or core truth (7-12 words) in sentence case.\n"
+            f"2. A concrete visual metaphor scene description (1-2 sentences) depicting the quote "
+            f"on a plain dark charcoal-gray studio background, with the main subject(s) centered "
+            f"in the lower two-thirds and generous empty negative space in the upper third.\n"
+            f"3. A grounded, rhythmic 3-4 paragraph mini-essay expanding on the quote.\n"
+            f"4. 5 relevant Instagram hashtags (always include #thisisdailywhisper).\n"
+            f"5. A suggested song title and viral audio genre keyword available on Instagram Audio.\n\n"
             f"Format strictly as:\n"
             f"QUOTE: <your complete quote without quotation marks>\n"
-            f"EXPLANATION: <your explanation>\n"
+            f"VISUAL: <literal conceptual studio scene description>\n"
+            f"EXPLANATION: <your mini-essay>\n"
             f"HASHTAGS: <your hashtags separated by spaces>\n"
             f"MUSIC: <song name - artist name | genre mood>"
         )
+        
         sentence_response = client.models.generate_content(
             model="gemini-3.6-flash",
             contents=text_prompt,
@@ -59,6 +64,7 @@ def generate_single_image_post(
         explanation = ""
         hashtags = "#thisisdailywhisper #inspiration #motivation"
         music_recommendation = ""
+        visual_concept = ""
 
         for line in raw_text.splitlines():
             clean_line = line.replace("*", "").strip()
@@ -70,16 +76,22 @@ def generate_single_image_post(
                 hashtags = clean_line.replace("HASHTAGS:", "", 1).strip()
             elif clean_line.startswith("MUSIC:"):
                 music_recommendation = clean_line.replace("MUSIC:", "", 1).strip()
+            elif clean_line.startswith("VISUAL:"):
+                visual_concept = clean_line.replace("VISUAL:", "", 1).strip()    
 
         if not short_sentence:
             short_sentence = raw_text.splitlines()[0].replace('"', "")
 
         image_prompt = (
-            f"{chosen_style}. Theme: {active_theme}. "
+            f"{chosen_style}. {visual_concept} "
             f"Subject: {character_desc}, {emotional_modifier}. "
-            f"Composition: High contrast vertical 1080x1350 canvas with generous top and bottom safety margins for UI overlays. "
+            f"Composition: Vertical 1080x1350 frame. Place the subject(s) cleanly in the lower "
+            f"two-thirds of the canvas. Keep the upper third strictly empty dark charcoal-gray "
+            f"negative space for text. "
             f"{POSE_CONSTRAINT} "
-            f"Overlay typography: Stark white, high-contrast bold sans-serif text reading '{short_sentence}' centered cleanly."
+            f"Overlay typography: Clean, elegant, regular-weight white serif font reading "
+            f"'{short_sentence}' centered in two balanced lines in the upper-third empty space. "
+            f"No drop shadow, no border, no extra text."
         )
 
     else:

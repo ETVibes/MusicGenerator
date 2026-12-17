@@ -25,9 +25,9 @@ POSE_CONSTRAINT = (
 TYPOGRAPHY_CONSTRAINT = (
     "If rendering the quote inside the image, reproduce the supplied quote exactly, "
     "with no extra words, no misspellings, no quotation marks unless supplied, and "
-    "no additional lettering. Use bold, highly legible white sans-serif typography "
-    "with a subtle dark shadow or local contrast behind the text. Keep the quote "
-    "within generous safe margins."
+    "no additional lettering. Use clean, elegant, regular-weight white serif typography "
+    "(such as Playfair Display or Lora) in sentence case, placed in the upper-third "
+    "negative space above the subjects. Keep generous margins and avoid heavy drop shadows."
 )
 
 # Stable role guidance is combined with content-specific visual planning.
@@ -68,6 +68,16 @@ THEME_PRESETS = {
         "style": "cozy aesthetic lifestyle photography, tactile textures, warm beige and soft terracotta tones, candid and deeply nostalgic",
         "modifier": "soft indoor golden hour light filtering through sheer curtains, creating a quiet and cherished mood",
     },
+    "conceptual relationship": {
+    "style": (
+        "conceptual editorial studio photography, minimalist matte charcoal-gray "
+        "backdrop, soft directional studio lighting, muted earthy and autumn wardrobe "
+        "tones, crisp subject separation, surreal visual metaphor"
+    ),
+    "modifier": (
+        "calm, intimate atmosphere with subtle vignette shading, clean negative space "
+        "in the upper third of the frame, zero background clutter"
+    ),
 }
 
 def get_style_and_modifier_for_theme(theme: str) -> tuple[str, str]:
