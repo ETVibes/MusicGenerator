@@ -348,19 +348,10 @@ def get_text_prompt_segments_by_theme(theme: str) -> tuple[str, str, str, str, s
         ban = "No rush, no hustle culture, no cynicism."
     elif "conceptual relationship" in normalized_theme:
         feel = "insightful, grounded, and clear"
-        voice = (
-            "Speaking plainly and directly about a clear relationship dynamic or habit "
-            "using everyday, relatable language. Use 'you'."
-        )
-        slide_one = (
-            "A clear, unmistakable hook about a common pattern or contrast in a relationship."
-        )
-        mid_slides = (
-            "Simple, concrete observations showing how everyday actions speak louder than ideas."
-        )
-        last_slide = (
-            "A grounded, memorable takeaway about what actually builds a strong connection."
-        )
+        voice = "Speaking plainly and directly about a clear relationship dynamic or habit using everyday, relatable language. Use 'you'."
+        slide_one = "A clear, unmistakable hook about a common pattern or contrast in a relationship."
+        mid_slides = "Simple, concrete observations showing how everyday actions speak louder than ideas."
+        last_slide = "A grounded, memorable takeaway about what actually builds a strong connection."
         ban = "No overly poetic metaphors, no vague riddles, no clichés."
     else:
         feel = "warm, perceptive, and comforting"
@@ -370,4 +361,44 @@ def get_text_prompt_segments_by_theme(theme: str) -> tuple[str, str, str, str, s
         last_slide = "A comforting takeaway built to be shared with a close friend."
         ban = "No cynicism, no coldness, no judgment."
 
-    return feel, voice, slide_one, mid_slides, last_slide, ban   
+    return feel, voice, slide_one, mid_slides, last_slide, ban
+
+def get_standalone_text_guidance(theme: str, num_panels: int) -> dict[str, str]:
+    """Return dedicated text-generation rules for standalone 1-panel or 2-panel posts."""
+    normalized = (theme or "").strip().lower()
+
+    if num_panels == 1:
+        style_note = (
+            "Write one self-contained, sharp truth or relatable insight that lands in a "
+            "single glance without needing follow-up panels."
+        )
+    else:
+        style_note = (
+            "Write a 2-part contrast ('before vs. after', 'expectation vs. reality', or "
+            "'habit vs. truth') where both parts are short, plain, and directly opposite."
+        )
+
+    if "conceptual relationship" in normalized:
+        tone = "direct, observant, and plainspoken about everyday relationship patterns"
+        avoid = "vague poetry, riddles, or over-dramatic metaphors"
+    elif "love" in normalized or "romance" in normalized:
+        tone = "warm, honest, and grounded about real connection"
+        avoid = "cliché greeting-card lines or melodrama"
+    elif "mindfulness" in normalized or "peace" in normalized:
+        tone = "calm, clear, and practical about slowing down or letting go"
+        avoid = "toxic positivity or abstract fluff"
+    elif "growth" in normalized or "courage" in normalized:
+        tone = "steady, clear-eyed, and encouraging about taking real action"
+        avoid = "hustle clichés or empty slogans"
+    elif "gratitude" in normalized or "small moments" in normalized:
+        tone = "warm and specific about everyday details people overlook"
+        avoid = "generic nostalgia"
+    else:
+        tone = "clear, relatable, and grounded in everyday life"
+        avoid = "vague or confusing phrasing"
+
+    return {
+        "style_note": style_note,
+        "tone": tone,
+        "avoid": avoid,
+    }    
